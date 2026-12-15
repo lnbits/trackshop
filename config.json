@@ -31,7 +31,7 @@
         "sync": true
       },
       {
-        "name": "stream",
+        "name": "select-stream",
         "visibility": "authenticated",
         "sync": true
       },
@@ -144,7 +144,7 @@
     {
       "method": "POST",
       "path": "/streams",
-      "export": "stream",
+      "export": "select-stream",
       "auth": "user",
       "response_mode": "http"
     },

@@ -87,7 +87,7 @@ world trackshop {
   import scheduler;
   import utils-lightning;
   export list-wallets: func(input: string) -> string;
-  export stream: func(input: string) -> string;
+  export select-stream: func(input: string) -> string;
   export overview: func(input: string) -> string;
   export current: func(input: string) -> string;
   export fee: func(input: string) -> string;

@@ -1,0 +1,112 @@
+use crate::{Result, host::*, lnbits::extension::host as wit, model::Sale};
+use serde_json::json;
+
+pub fn advance(id: &str, background: bool, refresh: bool) -> Result<Sale> {
+    let mut sale: Sale = get("sales", id)?;
+    if sale.state == "waiting" {
+        let s = status(&sale.hash, &sale.id);
+        if s.paid && !s.failed && !s.pending {
+            change(&mut sale, |v| v.settle(s.amount_msat))?
+        } else if s.failed && !s.paid && !s.pending {
+            change(&mut sale, |v| {
+                v.state = "expired".into();
+                v.active = false;
+                Ok(())
+            })?;
+        }
+    }
+    if sale.state == "reserved" {
+        // Check the exact producer invoice, including interruptions before a checking ID was returned.
+        let s = status(&sale.payout, &sale.receiver);
+        if s.paid && !s.pending && !s.failed && s.amount_msat > 0 {
+            let hash = sale.payout.clone();
+            change(&mut sale, |v| v.confirmed(&hash, s.amount_msat as u64))?
+        } else if refresh && !sale.checking.is_empty() {
+            let p = wit::refresh_payment(&wit::RefreshPaymentRequest {
+                wallet_id: sale.wallet.clone(),
+                checking_id: sale.checking.clone(),
+            });
+            if p.checking_id == sale.checking
+                && p.payment_hash == sale.payout
+                && p.amount_msat == sale.share * 1000
+                && !p.pending
+                && p.success
+                && p.status == "success"
+            {
+                change(&mut sale, |v| v.confirmed(&p.payment_hash, p.amount_msat))?
+            }
+        }
+    }
+    if background && sale.state == "ready" {
+        send(&mut sale)?
+    }
+    Ok(sale)
+}
+pub fn change(sale: &mut Sale, f: impl FnOnce(&mut Sale) -> Result<()>) -> Result<()> {
+    *sale = transaction(|tx| {
+        let mut current: Sale = get_in("sales", &sale.id, Some(tx))?;
+        if current != *sale {
+            return Err("Sale changed.");
+        }
+        f(&mut current)?;
+        set_in("sales", &current, Some(tx))?;
+        Ok(current)
+    })?;
+    Ok(())
+}
+fn send(sale: &mut Sale) -> Result<()> {
+    let (hash, pr, _) = invoice(&sale.receiver, sale.share, None, "Track producer share")?;
+    *sale = transaction(|tx| {
+        let mut current: Sale = get_in("sales", &sale.id, Some(tx))?;
+        if current != *sale || exists_in("claims", &hash, Some(tx)) {
+            return Err("Duplicate producer invoice.");
+        }
+        current.reserve(&hash)?;
+        set_in("claims", &json!({"id":hash,"sale":sale.id}), Some(tx))?;
+        set_in("sales", &current, Some(tx))?;
+        Ok(current)
+    })?;
+    let p = wit::pay_invoice(&wit::PayInvoiceRequest {
+        wallet_id: sale.wallet.clone(),
+        payment_request: pr,
+        max_sat: Some(sale.share),
+        description: "Track producer share".into(),
+        extra: vec![("sale".into(), sale.id.clone())],
+    });
+    if !p.ok {
+        if matches!(
+            p.error.as_deref(),
+            Some(
+                "missing background payment grant"
+                    | "missing wallet background grant"
+                    | "background grant disabled"
+                    | "payment exceeds max amount"
+                    | "external destination not allowed"
+                    | "destination wallet is not owned by user"
+                    | "wallet cannot send payments"
+                    | "extension disabled for user"
+                    | "extension access revoked"
+            )
+        ) {
+            change(sale, |v| {
+                v.state = "grant".into();
+                v.active = false;
+                Ok(())
+            })?;
+        }
+        return Ok(());
+    }
+    if p.payment_hash.as_deref() != Some(&hash) || p.amount_msat != sale.share * 1000 {
+        return Ok(());
+    }
+    if let Some(checking) = p.checking_id {
+        change(sale, |v| {
+            v.checking = checking;
+            if p.success && !p.pending && p.status.as_deref() == Some("success") {
+                v.confirmed(&hash, p.amount_msat)?
+            }
+            Ok(())
+        })?
+    }
+    Ok(())
+}

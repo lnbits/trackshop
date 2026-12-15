@@ -3,7 +3,7 @@
     "list-wallets": {
       "summary": "List Wallets"
     },
-    "stream": {
+    "select-stream": {
       "summary": "Stream"
     },
     "overview": {
