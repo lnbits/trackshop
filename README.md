@@ -2,7 +2,12 @@
 
 Rust WASM migration of [LNbits DJ Livestream](https://github.com/lnbits/livestream/tree/f72e91e90dc30cae03ff32eeeabd56ca3f2656e7), originally by fiatjaf and cryptograffiti. This work reuses the original MIT templates and icon. The QR component follows the LNbits Satroll implementation. See [license](LICENSE) and [bridge and WIT credits](THIRD_PARTY_LICENSE).
 
-**Development only.** Requires [LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/commit/e3a66e8035a8708cae1614312dadfe57cd26d21e). Released 1.7.1 shares the numeric version and lacks the storage transactions used here. Use new storage. Existing Python records stay in Livestream.
+**Unreleased development build.** Requires [LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/commit/e3a66e8035a8708cae1614312dadfe57cd26d21e). Released 1.7.1 shares the numeric version and lacks the storage transactions used here. Use new storage. Existing Python records stay in Livestream.
+
+## Missing features
+
+- **Creating producer accounts.** The DJ cannot create a separate account or issue a wallet link for a producer. The host can only create a wallet owned by the caller. Instead, the producer selects a receiving wallet in their own account and privately shares a receiver code from **Producer setup** with the DJ.
+- **Automatic download redirects.** The host rejects the HTTP `Location` header. After a qualifying payment, the receipt page verifies the sale and the buyer confirms opening the download URL in a new tab. See [the host probes](dev/probes.py).
 
 ![Track management](docs/tracks.png)
 <img src="docs/new-track.png" width="300" alt="Add a track on mobile">
@@ -22,11 +27,9 @@ Read and write private storage for the catalog and receipts. Transactions associ
 
 The API root is `/api/v1/ext/trackshop`. Management uses authenticated `/streams`, `/receivers`, `/tracks` and `/sales` routes. See [manifest](config.json). The original defines two PUT handlers on one path. Track selection has its own route here. LNURL offers bind the selection, amount, 300-character comment limit and exact description hash. Offers use whole sats. The producer gets the whole-satoshi floor of the settled amount times their percentage. The remainder stays with the DJ.
 
-## Outstanding compatibility issues
+## Interface and testing notes
 
-* The original creates another user and a wallet for the producer. The host can create only a wallet owned by the caller and automatically grants spending rights. This extension uses producer-controlled enrollment. It cannot issue a separate user's wallet link.
-* The original uses an HTTP redirect after payment. The host rejects Location. The receipt page verifies the sale and opens the stored destination after a parent confirmation. The permission boundary is reproduced by `dev/probes.py`.
-* The frame bounds the dialog and adds setup and reconciliation panels. The legacy blank price and percentage fields now show their stored values. Owner notifications use periodic refresh. The tests use simulated data and no physical NFC device, printer or live download host.
+The frame bounds the dialog and adds setup and reconciliation panels. The legacy blank price and percentage fields now show their stored values. Owner notifications use periodic refresh. The tests use simulated data and no physical NFC device, printer or live download host.
 
 ## Build, tests and release
 
@@ -44,4 +47,4 @@ make test-integration PYTHON="$LNBITS_CORE_PATH/.venv/bin/python"
 
 [Checks](CHECKLIST.md) include permissions, reactivation, two owners, failed authorization, amount boundaries, stale offers, underpriced receipts, competing reads, event replay, scheduled recovery, separate producer credits, and owner and receipt workflows in Chromium. Compare 1440 and 390 pixel widths under both themes in `dist`.
 
-Keep the migration local while blocked. After full verification, push to main, wait for CI, then tag the verified commit with the matching version. Actions verifies and forwards the same ZIP, SHA256SUMS and notes for release. Recheck both public downloads against the tested files.
+Release is on hold until these gaps are resolved. After full verification and a passing main CI run, tag the verified commit with the matching version. Actions verifies and forwards the same ZIP, SHA256SUMS and notes for release. Recheck both public downloads against the tested files.
