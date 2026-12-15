@@ -178,6 +178,25 @@ pub fn download(v: Value) -> Result {
 pub fn record_payment(evt: Value) -> Result {
     let id = key(&evt["extra"], "source_id")?;
     if id.starts_with("r_") {
+        // Only the producer account may attest to its incoming invoice.
+        let row: Value = get("receivers", id)?;
+        let hash = key(&evt, "paymentHash")?;
+        if evt["extension"] != "trackshop"
+            || evt["status"] != "success"
+            || evt["pending"] != false
+            || evt["walletId"] != row["wallet"]
+        {
+            return Err("Invalid producer event.");
+        }
+        let s = status(hash, id);
+        if !s.paid || s.failed || s.pending || s.amount_msat <= 0 || evt["amount"] != s.amount_msat
+        {
+            return Err("Invalid producer credit.");
+        }
+        set(
+            "settlements",
+            &json!({"id":hash,"receiver":id,"amount":s.amount_msat}),
+        )?;
         return Ok(json!({"ok":true}));
     }
     let sale: Sale = get("sales", id)?;

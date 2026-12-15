@@ -17,10 +17,20 @@ pub fn advance(id: &str, background: bool, refresh: bool) -> Result<Sale> {
     }
     if sale.state == "reserved" {
         // Check the exact producer invoice, including interruptions before a checking ID was returned.
-        let s = status(&sale.payout, &sale.receiver);
-        if s.paid && !s.pending && !s.failed && s.amount_msat > 0 {
+        let proof = wit::storage_get_public(&wit::StorageGetRequest {
+            table: "settlements".into(),
+            id: sale.payout.clone(),
+            tx_id: None,
+        });
+        let ack: serde_json::Value =
+            serde_json::from_str(proof.data_json.as_deref().unwrap_or("null"))
+                .map_err(|_| "Invalid settlement receipt.")?;
+        if ack["id"] == sale.payout
+            && ack["receiver"] == sale.receiver
+            && ack["amount"] == sale.share * 1000
+        {
             let hash = sale.payout.clone();
-            change(&mut sale, |v| v.confirmed(&hash, s.amount_msat as u64))?
+            change(&mut sale, |v| v.confirmed(&hash, v.share * 1000))?
         } else if refresh && !sale.checking.is_empty() {
             let p = wit::refresh_payment(&wit::RefreshPaymentRequest {
                 wallet_id: sale.wallet.clone(),

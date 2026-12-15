@@ -1,0 +1,13 @@
+<div class="row justify-center">
+  <q-card class="col-12 col-sm-7 col-md-5 q-pa-lg">
+    <q-spinner v-if="loading" />
+    <template v-else-if="receipt">
+      <h5 class="q-mt-none">{{receipt.title}}</h5>
+      <q-btn color="primary" icon="download" label="Open download" @click="download"/>
+    </template>
+    <template v-else>
+      <p>Payment has not been confirmed for this receipt.</p>
+      <q-btn outline color="primary" label="Check payment" @click="check"/>
+    </template>
+  </q-card>
+</div>

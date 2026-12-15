@@ -188,6 +188,22 @@
           "type": "string"
         }
       ]
+    },
+    "settlements": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "receiver",
+          "type": "string"
+        },
+        {
+          "name": "amount",
+          "type": "integer"
+        }
+      ]
     }
   }
 }

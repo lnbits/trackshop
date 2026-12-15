@@ -1,0 +1,310 @@
+<div class="row q-col-gutter-md">
+  <div class="col-12 col-md-7 q-gutter-y-md">
+    <q-card class="q-pa-lg q-pt-xl">
+      <q-form
+        @submit="updateCurrentTrack(nextCurrentTrack)"
+        class="q-gutter-md"
+      >
+        <div class="row q-col-gutter-sm">
+          <div class="col">
+            <q-select
+              dense
+              filled
+              v-model="nextCurrentTrack"
+              use-input
+              hide-selected
+              fill-input
+              input-debounce="0"
+              :options="sortedTracks.map(track => track.id)"
+              option-value="id"
+              :option-label="getTrackLabel"
+              options-dense
+              label="Current track"
+            />
+          </div>
+          <div class="col">
+            <q-btn unelevated color="primary" type="submit">
+              <span
+                v-text="nextCurrentTrack === livestream.livestream.current_track ? 'Stop' : 'Set'"
+              ></span>
+              current track
+            </q-btn>
+          </div>
+        </div>
+      </q-form>
+      <q-form @submit="updateFeePct" class="q-gutter-md">
+        <div class="row q-col-gutter-sm">
+          <div class="col">
+            <q-input
+              filled
+              dense
+              v-model.number="livestream.livestream.fee_pct"
+              type="number"
+              label="Revenue to keep (%)"
+            ></q-input>
+          </div>
+          <div class="col">
+            <q-btn unelevated color="primary" type="submit"
+              >Set percent rate</q-btn
+            >
+          </div>
+        </div>
+      </q-form>
+    </q-card>
+
+    <q-card>
+      <q-card-section>
+        <div class="row items-center no-wrap q-mb-md">
+          <div class="col">
+            <h5 class="text-subtitle1 q-my-none">Tracks</h5>
+          </div>
+          <div class="col q-ml-lg">
+            <q-btn unelevated color="primary" @click="openAddTrackDialog"
+              >Add new track</q-btn
+            >
+          </div>
+        </div>
+        <q-table
+          dense
+          flat
+          :rows="sortedTracks"
+          row-key="id"
+          no-data-label="No tracks added yet"
+        >
+          <template v-slot:header="props">
+            <q-tr :props="props">
+              <q-th auto-width></q-th>
+              <q-th auto-width>Name</q-th>
+              <q-th auto-width>Producer</q-th>
+              <q-th auto-width>Price</q-th>
+              <q-th auto-width>Download URL</q-th>
+            </q-tr>
+          </template>
+          <template v-slot:body="props">
+            <q-tr :props="props">
+              <q-td auto-width>
+                <q-btn
+                  unelevated
+                  dense
+                  size="xs"
+                  :icon="livestream.livestream.current_track !== props.row.id ? 'play_circle_outline' : 'play_arrow'"
+                  :color="livestream.livestream.current_track !== props.row.id ? ($q.dark.isActive ? 'grey-7' : 'grey-5') : 'green'"
+
+                  @click="updateCurrentTrack(props.row.id)"
+
+                ></q-btn>
+                <q-btn
+                  flat
+                  dense
+                  size="xs"
+                  @click="openUpdateDialog(props.row.id)"
+                  icon="edit"
+                  color="light-blue"
+                ></q-btn>
+                <q-btn
+                  unelevated
+                  dense
+                  size="xs"
+                  icon="delete"
+                  color="negative"
+
+                  @click="deleteTrack(props.row.id)"
+
+                ></q-btn>
+              </q-td>
+              <q-td auto-width v-text="props.row.name"></q-td>
+              <q-td
+                auto-width
+                v-text="producersMap[props.row.producer].name"
+              ></q-td>
+              <q-td
+                class="text-right"
+                auto-width
+                v-text="Math.round(props.row.price_msat / 1000)"
+              ></q-td>
+              <q-td
+                class="text-center"
+                auto-width
+                v-text="props.row.download_url"
+              ></q-td>
+            </q-tr>
+          </template>
+        </q-table>
+      </q-card-section>
+    </q-card>
+
+    <q-card>
+      <q-card-section>
+        <div class="row items-center no-wrap q-mb-md">
+          <div class="col">
+            <h5 class="text-subtitle1 q-my-none">Producers</h5>
+          </div>
+        </div>
+        <q-table
+          dense
+          flat
+          :rows="livestream.producers"
+          row-key="id"
+          no-data-label="To include a producer, add a track"
+        >
+          <template v-slot:header="props">
+            <q-tr :props="props">
+              <q-th auto-width>Name</q-th>
+              <q-th auto-width>Wallet</q-th>
+            </q-tr>
+          </template>
+          <template v-slot:body="props">
+            <q-tr :props="props">
+              <q-td auto-width v-text="props.row.name"></q-td>
+              <q-td class="text-center" auto-width>
+                <span>Producer linked</span>
+              </q-td>
+            </q-tr>
+          </template>
+        </q-table>
+      </q-card-section>
+    </q-card>
+
+    <q-card class="q-pa-sm col-5">
+      <q-card-section class="q-pa-none text-center">
+        <q-form class="q-gutter-md">
+          <q-select
+            filled
+            dense
+            :options="wallets"
+            v-model="selectedWallet"
+            label="Using wallet:"
+            option-label="label"
+            @update:model-value="load"
+          >
+          </q-select>
+        </q-form>
+        <lnbits-qrcode-lnurl title="DJ Livestream" :url="activeLivestreamUrl"></lnbits-qrcode-lnurl>
+      </q-card-section>
+    </q-card>
+  </div>
+
+  <div class="col-12 col-md-5 q-gutter-y-md">
+    <q-card>
+      <q-card-section>
+        <h6 class="text-subtitle1 q-my-none">Livestream extension</h6>
+      </q-card-section>
+      <q-card-section class="q-pa-none">
+        <q-separator></q-separator>
+        <q-list> <q-expansion-item
+  group="extras"
+  icon="swap_vertical_circle"
+  label="How to use"
+  :content-inset-level="0.5"
+>
+  <q-card>
+    <q-card-section>
+      <p>Ask the producer for a receiver code. Type their exact name and press Enter before pasting the code. Enable a capped background payment grant for this stream wallet.</p>
+    </q-card-section>
+  </q-card>
+</q-expansion-item>
+
+<q-expansion-item
+  group="extras"
+  icon="swap_vertical_circle"
+  label="API info"
+  :content-inset-level="0.5"
+>
+  <q-card-section>Use the session API at /api/v1/ext/trackshop to manage streams and tracks. Listeners can scan a live or per-track LNURL.</q-card-section>
+</q-expansion-item>
+<q-expansion-item icon="account_balance_wallet" label="Producer setup">
+<q-card-section>
+Select your receiving wallet below the producer list. Generate a code and share it with the DJ.
+<q-input v-model="artist" label="Producer name" filled dense class="q-mt-md"/>
+<q-btn flat color="primary" label="Create receiver" @click="register"/>
+<q-item v-for="r in receivers" :key="r.id">
+<q-item-section>{{ r.name }}</q-item-section>
+<q-item-section side><q-btn flat icon="content_copy" @click="copy(r.id)" aria-label="Copy receiver code"/></q-item-section>
+</q-item>
+</q-card-section></q-expansion-item>
+<q-expansion-item icon="payments" label="Sales and payouts">
+<q-item v-for="r in sales" :key="r.id"><q-item-section>{{ r.title }} · {{ r.amount }} sats · {{ r.state }}
+<q-item-label caption>{{r.producer}} · {{r.producer_share}} sats</q-item-label>
+</q-item-section><q-item-section side v-if="r.state!=='complete'"><q-btn flat label="Reconcile" @click="resume(r)"/></q-item-section></q-item>
+</q-expansion-item> </q-list>
+      </q-card-section>
+    </q-card>
+  </div>
+
+  <q-dialog v-model="trackDialog.show">
+    <q-card class="q-pa-lg q-pt-xl lnbits__dialog-card">
+      <q-card-section
+        v-if="trackDialog.data.lnurl"
+        class="q-pa-none text-center"
+      >
+        <p class="text-subtitle1 q-my-none">
+          Standalone QR Code for this track
+        </p>
+        <lnbits-qrcode-lnurl title="DJ Livestream" :url="activeTrackUrl"></lnbits-qrcode-lnurl>
+      </q-card-section>
+      <q-card-section>
+        <q-form @submit="addTrack" class="q-gutter-md">
+          <q-select
+            filled
+            dense
+            v-model="trackDialog.data.producer"
+            use-input
+            hide-selected
+            fill-input
+            option-label="name"
+            input-debounce="0"
+            @new-value="producerAdded"
+            :options="livestream.producers"
+            options-dense
+            label="Producer"
+            hint="Select an existing producer or add a new one by name (press Enter to add)."
+          ></q-select>
+          <q-input v-if="typeof trackDialog.data.producer === 'string'" filled dense
+           v-model.trim="trackDialog.data.receiver" label="Producer receiver code" type="password"/>
+          <q-input
+            filled
+            dense
+            v-model.trim="trackDialog.data.name"
+            type="text"
+            label="Track name"
+          ></q-input>
+          <q-input
+            filled
+            dense
+            v-model.number="trackDialog.data.price_sat"
+            type="number"
+            min="1"
+            label="Track price (sat)"
+            hint="This is the minimum price for buying the track download link. It does nothing for tracks without a download URL."
+          ></q-input>
+          <q-input
+            filled
+            dense
+            v-model="trackDialog.data.download_url"
+            type="text"
+            label="Download URL"
+          ></q-input>
+
+          <div class="row q-mt-lg">
+            <div class="col q-ml-lg">
+              <q-btn
+                unelevated
+                color="primary"
+                :disable="disabledAddTrackButton()"
+                type="submit"
+              >
+                <span v-if="trackDialog.data.id">Update track</span>
+                <span v-else>Add track</span>
+              </q-btn>
+            </div>
+            <div class="col q-ml-lg">
+              <q-btn v-close-popup flat color="grey" class="q-ml-auto"
+                >Cancel</q-btn
+              >
+            </div>
+          </div>
+        </q-form>
+      </q-card-section>
+    </q-card>
+  </q-dialog>
+</div>

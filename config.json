@@ -322,6 +322,14 @@
             "id",
             "name"
           ]
+        },
+        {
+          "table_name": "settlements",
+          "public_fields": [
+            "id",
+            "receiver",
+            "amount"
+          ]
         }
       ]
     },

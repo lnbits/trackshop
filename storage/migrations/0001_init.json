@@ -200,6 +200,24 @@
           "type": "string"
         }
       ]
+    },
+    {
+      "op": "create_table",
+      "table": "settlements",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "receiver",
+          "type": "string"
+        },
+        {
+          "name": "amount",
+          "type": "integer"
+        }
+      ]
     }
   ]
 }
