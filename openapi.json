@@ -1,0 +1,55 @@
+{
+  "routes": {
+    "list-wallets": {
+      "summary": "List Wallets"
+    },
+    "stream": {
+      "summary": "Stream"
+    },
+    "overview": {
+      "summary": "Overview"
+    },
+    "current": {
+      "summary": "Current"
+    },
+    "fee": {
+      "summary": "Fee"
+    },
+    "receiver": {
+      "summary": "Receiver"
+    },
+    "receivers": {
+      "summary": "Receivers"
+    },
+    "add-track": {
+      "summary": "Add Track"
+    },
+    "update-track": {
+      "summary": "Update Track"
+    },
+    "delete-track": {
+      "summary": "Delete Track"
+    },
+    "sales": {
+      "summary": "Sales"
+    },
+    "resume": {
+      "summary": "Resume"
+    },
+    "live": {
+      "summary": "Live",
+      "x-lnbits-local-lnurl": true
+    },
+    "offer": {
+      "summary": "Offer",
+      "x-lnbits-local-lnurl": true
+    },
+    "charge": {
+      "summary": "Charge",
+      "x-lnbits-local-lnurl": true
+    },
+    "download": {
+      "summary": "Download"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "tables": {
+    "streams": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "wallet",
+          "type": "string"
+        },
+        {
+          "name": "origin",
+          "type": "string"
+        },
+        {
+          "name": "fee_pct",
+          "type": "integer"
+        },
+        {
+          "name": "current_track",
+          "type": "string"
+        }
+      ]
+    },
+    "receivers": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "wallet",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    "producers": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "livestream",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "receiver",
+          "type": "string"
+        }
+      ]
+    },
+    "tracks": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "livestream",
+          "type": "string"
+        },
+        {
+          "name": "producer",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "download_url",
+          "type": "string"
+        },
+        {
+          "name": "price_msat",
+          "type": "integer"
+        },
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ]
+    },
+    "sales": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "livestream",
+          "type": "string"
+        },
+        {
+          "name": "track",
+          "type": "string"
+        },
+        {
+          "name": "wallet",
+          "type": "string"
+        },
+        {
+          "name": "receiver",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "amount",
+          "type": "integer"
+        },
+        {
+          "name": "share",
+          "type": "integer"
+        },
+        {
+          "name": "url",
+          "type": "string"
+        },
+        {
+          "name": "proof",
+          "type": "string"
+        },
+        {
+          "name": "comment",
+          "type": "string"
+        },
+        {
+          "name": "hash",
+          "type": "string"
+        },
+        {
+          "name": "payout",
+          "type": "string"
+        },
+        {
+          "name": "checking",
+          "type": "string"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        },
+        {
+          "name": "paid",
+          "type": "boolean"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "created",
+          "type": "integer"
+        },
+        {
+          "name": "checked",
+          "type": "integer"
+        }
+      ]
+    },
+    "claims": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "sale",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

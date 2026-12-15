@@ -1,0 +1,379 @@
+{
+  "id": "trackshop",
+  "name": "DJ Track Shop",
+  "short_description": "Accept LNURL tips, sell track downloads and route shares to producers.",
+  "tile": "/ext-assets/trackshop/assets/icon.png",
+  "version": "0.1.0",
+  "min_lnbits_version": "1.7.1",
+  "warning": "Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. Released 1.7.1 lacks atomic extension storage.",
+  "extension_type": "wasm",
+  "contributors": [
+    {
+      "name": "fiatjaf",
+      "uri": "https://github.com/fiatjaf",
+      "role": "Contributor"
+    },
+    {
+      "name": "cryptograffiti",
+      "uri": "https://github.com/cryptograffiti",
+      "role": "Contributor"
+    }
+  ],
+  "license": "MIT",
+  "wasm": {
+    "module": "wasm/trackshop.wasm",
+    "wit": "wasm/trackshop.wit",
+    "world": "trackshop",
+    "exports": [
+      {
+        "name": "list-wallets",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "stream",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "overview",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "current",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "fee",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "receiver",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "receivers",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "add-track",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "update-track",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-track",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "sales",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "resume",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "live",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "offer",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "charge",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "download",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "record-payment",
+        "visibility": "event",
+        "sync": true
+      },
+      {
+        "name": "recover",
+        "visibility": "event",
+        "sync": true
+      }
+    ]
+  },
+  "ui_routes": [
+    {
+      "path": "/trackshop",
+      "auth": "user",
+      "entrypoint": "ui/index.html"
+    },
+    {
+      "path": "/trackshop/download/{sale_id}/{proof}",
+      "auth": "public",
+      "entrypoint": "ui/index.html",
+      "path_params": {
+        "sale_id": "sale_id",
+        "proof": "proof"
+      }
+    }
+  ],
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/wallets",
+      "export": "list-wallets",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/streams",
+      "export": "stream",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/streams/{stream_id}",
+      "export": "overview",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "stream_id": "stream_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/streams/{stream_id}/current",
+      "export": "current",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "stream_id": "stream_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/streams/{stream_id}/fee",
+      "export": "fee",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "stream_id": "stream_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/receivers",
+      "export": "receiver",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/receivers",
+      "export": "receivers",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/streams/{stream_id}/tracks",
+      "export": "add-track",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "stream_id": "stream_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/tracks/{track_id}",
+      "export": "update-track",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "track_id": "track_id"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/tracks/{track_id}",
+      "export": "delete-track",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "track_id": "track_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/streams/{stream_id}/sales",
+      "export": "sales",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "stream_id": "stream_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/sales/{sale_id}/resume",
+      "export": "resume",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "sale_id": "sale_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/lnurl/{stream_id}",
+      "export": "live",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "stream_id": "stream_id"
+      },
+      "ownerContext": {
+        "table": "streams",
+        "idParam": "stream_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/lnurl/t/{track_id}",
+      "export": "offer",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "track_id": "track_id"
+      },
+      "ownerContext": {
+        "table": "tracks",
+        "idParam": "track_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/lnurl/cb/{track_id}",
+      "export": "charge",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "track_id": "track_id"
+      },
+      "ownerContext": {
+        "table": "tracks",
+        "idParam": "track_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/download/{sale_id}",
+      "export": "download",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "sale_id": "sale_id"
+      },
+      "ownerContext": {
+        "table": "sales",
+        "idParam": "sale_id"
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "id": "ext.storage.read",
+      "description": "Read owned tracks, producers and sales."
+    },
+    {
+      "id": "ext.storage.write",
+      "description": "Maintain live selections, receipts and payout state."
+    },
+    {
+      "id": "ext.storage.transaction",
+      "description": "Atomically associate track sales with producer payouts."
+    },
+    {
+      "id": "ext.storage.read_public",
+      "description": "Verify producer receiver codes without exposing wallet identifiers.",
+      "policies": [
+        {
+          "table_name": "receivers",
+          "public_fields": [
+            "id",
+            "name"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wallet.list",
+      "description": "Choose an owned Lightning wallet."
+    },
+    {
+      "id": "utils.basic",
+      "description": "Generate private receipts and validate BOLT11 amounts and payment hashes."
+    },
+    {
+      "id": "wallet.create_invoice_public",
+      "description": "Create listener invoices and producer share invoices from stored sources.",
+      "policies": [
+        {
+          "table": "sales",
+          "wallet_field": "wallet"
+        },
+        {
+          "table": "receivers",
+          "wallet_field": "wallet"
+        }
+      ]
+    },
+    {
+      "id": "wallet.invoice_status",
+      "description": "Verify incoming settlement against the sale."
+    },
+    {
+      "id": "wallet.pay_invoice_background",
+      "description": "Settle producer shares using per-wallet grants."
+    },
+    {
+      "id": "wallet.payments.refresh",
+      "description": "Reconcile known outgoing producer payments."
+    },
+    {
+      "id": "scheduler.user",
+      "description": "Recover paid sales and unfinished splits.",
+      "policies": [
+        {
+          "handler": "recover",
+          "cron_expression": "* * * * *",
+          "timezone": "UTC",
+          "max_jobs_per_user": 1
+        }
+      ]
+    }
+  ],
+  "events": {
+    "onInvoicePaid": "record-payment"
+  },
+  "openapi": "openapi.json"
+}
