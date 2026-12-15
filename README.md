@@ -2,7 +2,7 @@
 
 Rust WASM migration of [LNbits DJ Livestream](https://github.com/lnbits/livestream/tree/f72e91e90dc30cae03ff32eeeabd56ca3f2656e7), originally by fiatjaf and cryptograffiti. This work reuses the original MIT templates and icon. The QR component follows the LNbits Satroll implementation. See [license](LICENSE) and [bridge and WIT credits](THIRD_PARTY_LICENSE).
 
-**Unreleased development build.** Requires [LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/commit/e3a66e8035a8708cae1614312dadfe57cd26d21e). Released 1.7.1 shares the numeric version and lacks the storage transactions used here. Use new storage. Existing Python records stay in Livestream.
+**Unreleased development build.** Requires [LNbits dev a77b1dcedbff4c97b641d0af1b3d13457e35d28a](https://github.com/lnbits/lnbits/commit/a77b1dcedbff4c97b641d0af1b3d13457e35d28a). Released 1.7.1 shares the numeric version but lacks the required transaction and HTML printing APIs. Use new storage. Existing Python records stay in Livestream.
 
 ## Missing features
 
@@ -18,7 +18,7 @@ The integration target installs the ZIP through a clean extension manager and en
 
 1. The producer selects a receiving wallet in their own account, opens **Producer setup**, creates a receiver code and shares it privately with the DJ.
 2. The DJ selects a different wallet, sets the whole percentage to retain and opens **Add new track**. Enter the producer's name and receiver code or choose an existing producer. Add an HTTPS download URL and the minimum price in sats if the track has a download.
-3. Approve a background spending grant for the DJ wallet with an appropriate cap. A payment to a different owner requires permission to pay external destinations. Share the live LNURL QR or a per-track QR. The stream can be stopped independently.
+3. Approve a background spending grant for the DJ wallet with an appropriate cap. A payment to a different owner requires permission to pay external destinations. Share the live LNURL QR or a per-track QR. For a paper copy, select the Bech32 or URL tab, choose **Print** and confirm **Print document?** in LNbits. The printed label embeds the selected QR as a PNG. The stream can be stopped independently.
 4. Only a settled sale at or above the price unlocks its receipt. Protect the entire link as a bearer credential. Use HTTPS and redact request paths from logs. A grant denial leaves a share unpaid. After correcting the grant, use **Reconcile** and allow the schedule to run. Unknown results stay reserved until a matching producer settlement or outgoing payment confirms the result.
 
 ## Permissions and API

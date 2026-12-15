@@ -9,8 +9,30 @@ const error = e =>
     message: e.message || 'Request failed.'
   })
 
-const print = (qr, title) =>
-  request({action: 'ui.print_document', title, labels: [{title, qr}]})
+const print = async (qr, title) => {
+  const holder = document.createElement('div')
+  const image = document.createElement('img')
+  try {
+    Vue.render(
+      Vue.h(QrcodeVue.QrcodeCanvas, {value: qr, size: 384, margin: 4, level: 'M'}),
+      holder
+    )
+    await Vue.nextTick()
+    image.src = holder.querySelector('canvas').toDataURL('image/png')
+  } finally {
+    Vue.render(null, holder)
+  }
+  image.width = image.height = 192
+  image.alt = 'LNURL QR code'
+  const heading = document.createElement('h1')
+  heading.style.cssText = 'font-size:12pt;font-weight:normal;margin:0'
+  heading.textContent = title
+  const label = document.createElement('div')
+  label.style.cssText =
+    'width:56mm;margin:0 auto;padding:3mm 0;text-align:center;font-family:sans-serif;overflow-wrap:anywhere;break-inside:avoid'
+  label.append(heading, image)
+  return request({action: 'ui.print_document', html: label.outerHTML})
+}
 async function copy(value) {
   try {
     await Quasar.copyToClipboard(value)

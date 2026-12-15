@@ -141,12 +141,13 @@ async def run_tests(base):
 
 async def test_server(data):
     with socket.socket() as sock:
-        for port in range(18060,18075):
+        ports = [int(os.environ["TEST_PORT"])] if "TEST_PORT" in os.environ else range(18060,18075)
+        for port in ports:
             try:
                 sock.bind(("127.0.0.1",port))
                 break
             except OSError:
-                if port == 18074:
+                if port == ports[-1]:
                     raise
         port = sock.getsockname()[1]
         base = f"http://127.0.0.1:{port}"
@@ -161,6 +162,10 @@ async def test_server(data):
         )
         os.chdir(CORE)
         sys.path.insert(0, str(CORE))
+        from loguru import logger
+
+        # Keep even temporary wallet and payment identifiers out of CI logs.
+        logger.disable("lnbits")
         from lnbits.app import create_app
         from lnbits.settings import settings
 
