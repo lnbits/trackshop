@@ -4,8 +4,8 @@
   "short_description": "Accept LNURL tips, sell track downloads and route shares to producers.",
   "tile": "/ext-assets/trackshop/assets/icon.png",
   "version": "0.1.0",
-  "min_lnbits_version": "1.7.1",
-  "warning": "Requires LNbits dev a77b1dcedbff4c97b641d0af1b3d13457e35d28a. Released 1.7.1 lacks atomic extension storage and HTML printing.",
+  "min_lnbits_version": "1.8.0-rc1",
+  "warning": "Requires LNbits 1.8.0-rc1 or later. Released 1.7.1 lacks atomic extension storage and HTML printing.",
   "extension_type": "wasm",
   "contributors": [
     {
